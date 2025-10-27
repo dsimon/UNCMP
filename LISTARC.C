@@ -20,9 +20,9 @@
 
 #include <stdio.h>
 #include <string.h>
-#include "uncmp.h"
-#include "archead.h"
-#include "global.h"
+#include "UNCMP.H"
+#include "ARCHEAD.H"
+#include "GLOBAL.H"
 
 void list_arc(FILE * in)
 {
@@ -107,4 +107,3 @@ int calcsf(long length_now, long org_size)
 
     return ((int) (100 - ((org_size * 100) / (length_now))));
 }
-

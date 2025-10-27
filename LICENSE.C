@@ -14,9 +14,9 @@
 *******************************************************************/
 
 #include <stdio.h>
-#include "uncmp.h"
-#include "archead.h"
-#include "global.h"
+#include "UNCMP.H"
+#include "ARCHEAD.H"
+#include "GLOBAL.H"
 
 void license(void)
 {
@@ -29,4 +29,3 @@ void license(void)
     printf("All of UNCMP is copyright (c) 1989-1990 by Derron Simon\n");
     printf("Derron Simon/14 Valley Road/Glen Mills, PA 19342/(215)459-2981\n");
 }
-

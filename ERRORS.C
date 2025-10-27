@@ -18,9 +18,9 @@
 
 #include <stdio.h>
 #include <stdlib.h>
-#include "uncmp.h"
-#include "archead.h"
-#include "global.h"
+#include "UNCMP.H"
+#include "ARCHEAD.H"
+#include "GLOBAL.H"
 
 void read_error(void)
 {
@@ -39,4 +39,3 @@ void mem_error(void)
     printf("Error allocating memory\n");
     exit(1);
 }
-

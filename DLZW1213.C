@@ -23,11 +23,18 @@
 
 #include <stdio.h>
 #include <ctype.h>
-#include <dos.h>
+#ifndef LINUX_BUILD
+# include <dos.h>
+# include <io.h>
+#endif
 #include <signal.h>
-#include <sys\types.h>
-#include <sys\stat.h>
-#include <io.h>
+#ifdef LINUX_BUILD
+# include <sys/types.h>
+# include <sys/stat.h>
+#else
+# include <sys\types.h>
+# include <sys\stat.h>
+#endif
 #include <stdlib.h>
 #if defined( __TURBOC__ )
 # include <alloc.h>
@@ -36,9 +43,9 @@
 #else
 # include <malloc.h>
 #endif
-#include "uncmp.h"
-#include "archead.h"
-#include "global.h"
+#include "UNCMP.H"
+#include "ARCHEAD.H"
+#include "GLOBAL.H"
 
 /* the next two codes should not be changed lightly, as they must not */
 /* lie within the contiguous general code space. */
@@ -202,4 +209,3 @@ void dlzw_decomp(FILE * in, FILE * out, int squash)
     ffree(codetab);
 }
 
-

@@ -17,9 +17,9 @@
 
 #include <stdio.h>
 #include <stdlib.h>
-#include "uncmp.h"
-#include "archead.h"
-#include "global.h"
+#include "UNCMP.H"
+#include "ARCHEAD.H"
+#include "GLOBAL.H"
 
 int getarcheader(FILE * in)
 {
@@ -56,4 +56,3 @@ int getarcheader(FILE * in)
 
     return (1);
 }
-

@@ -16,8 +16,8 @@
 *******************************************************************/
 
 #include <stdio.h>
-#include "uncmp.h"
-#include "archead.h"
+#include "UNCMP.H"
+#include "ARCHEAD.H"
 
 unsigned int state;               /* state of ncr packing */
 unsigned int crc;                 /* crc of current file */
@@ -36,4 +36,3 @@ char testinteg = 0;
 char listarchive = 0;
 char console = 0;
 char extractnew = 0;
-

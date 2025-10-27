@@ -22,9 +22,9 @@
 
 #include <stdio.h>
 #include <stdlib.h>
-#include "uncmp.h"
-#include "archead.h"
-#include "global.h"
+#include "UNCMP.H"
+#include "ARCHEAD.H"
+#include "GLOBAL.H"
 
 #define MAXCODE(n_bits)      (( 1<<(n_bits)) - 1)
 
@@ -122,4 +122,3 @@ int getcode(FILE * in)
 
     return code;
 }
-

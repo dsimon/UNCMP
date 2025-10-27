@@ -28,4 +28,4 @@ extern char overwrite;
 extern char testinteg;
 extern char listarchive;
 extern char console;
-extern char extractnew;
+extern char extractnew;

@@ -16,9 +16,9 @@
 
 #include <stdio.h>
 #include <stdlib.h>
-#include "uncmp.h"
-#include "archead.h"
-#include "global.h"
+#include "UNCMP.H"
+#include "ARCHEAD.H"
+#include "GLOBAL.H"
 
 void douncmp(FILE *in, FILE *out)
 {
@@ -52,4 +52,4 @@ void douncmp(FILE *in, FILE *out)
               break;
               /* should never reach this code */
          }
-    }
+    }

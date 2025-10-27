@@ -27,6 +27,8 @@
 # define NAME "UNCMP v1.20, 80386"
 #elif defined(_286_)
 # define NAME "UNCMP v1.20, 80286"
+#elif defined(LINUX_BUILD)
+# define NAME "UNCMP v1.20, Linux/x86_64"
 #else
 # define NAME "UNCMP v1.20, 8088"
 #endif
@@ -58,6 +60,17 @@
 # define NEAR           near        /* makes commonly used data easier to reference */
 # define FAR            far         /* forces 32-bit pointer for data */
 
+#elif defined(LINUX_BUILD)          /* Linux/GCC build */
+
+/* Defines for modern Linux systems with GCC */
+
+# define COMPILER       "GCC on Linux"
+# define fmalloc(x)     malloc(x)
+# define ffree(x)       free(x)
+# define PASCAL
+# define NEAR
+# define FAR
+
 #else                           /* else generic ANSI compiler */
 
 /* Defines for a generic ANSI compatible C compiler, see docs for details */
@@ -78,7 +91,7 @@
 
 /* function prototypes */
 
-void main(int argc, char **argv);
+int main(int argc, char **argv);
 void addcrc(char *cc, int i);
 void dlzw_decomp(FILE * in, FILE * out, int arctype);
 void putc_rle(unsigned char c, FILE * out);
@@ -106,4 +119,3 @@ int getcode(FILE * in);
 void license(void);
 void con_output(FILE * in,char *filename);
 void douncmp(FILE *in, FILE *out);
-

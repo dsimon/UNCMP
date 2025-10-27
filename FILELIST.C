@@ -24,9 +24,9 @@
 # include <malloc.h>
 #endif
 #include <string.h>
-#include "uncmp.h"
-#include "archead.h"
-#include "global.h"
+#include "UNCMP.H"
+#include "ARCHEAD.H"
+#include "GLOBAL.H"
 
 #define TRUE  1
 #define FALSE 0
@@ -174,4 +174,3 @@ int setup_path(char *filename)
        return (0);
     }
 }
-

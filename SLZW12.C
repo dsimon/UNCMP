@@ -33,9 +33,9 @@
 # include <string.h>
 # include <malloc.h>
 #endif
-#include "uncmp.h"
-#include "archead.h"
-#include "global.h"
+#include "UNCMP.H"
+#include "ARCHEAD.H"
+#include "GLOBAL.H"
 
 #define FALSE      (0)
 #define TRUE       !FALSE
@@ -294,4 +294,3 @@ unsigned int pop(void)
 }
 
 
-
