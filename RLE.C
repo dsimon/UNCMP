@@ -22,9 +22,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <limits.h>
-#include "archead.h"
-#include "uncmp.h"
-#include "global.h"
+#include "ARCHEAD.H"
+#include "UNCMP.H"
+#include "GLOBAL.H"
 
 /* run-length-encoding marker byte */
 
@@ -71,4 +71,3 @@ void putc_rle(unsigned char c, FILE * out)
            return;
     }
 }
-

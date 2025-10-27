@@ -17,17 +17,25 @@
 
 #include <stdio.h>
 #include <string.h>
-#include <dos.h>
+#ifndef LINUX_BUILD
+# include <dos.h>
+# if defined( __TURBOC__ )
+#  include <dir.h>
+# endif
+#endif
 #include <stdlib.h>
 #include <ctype.h>
-#if defined( __TURBOC__ )
-# include <dir.h>
+#ifdef LINUX_BUILD
+# include <unistd.h>  /* for unlink() */
 #endif
-#include "uncmp.h"
-#include "archead.h"
-#include "global.h"
+#include "UNCMP.H"
+#include "ARCHEAD.H"
+#include "GLOBAL.H"
+#ifdef LINUX_BUILD
+# include "compat.h"
+#endif
 
-void main(int argc, char **argv)
+int main(int argc, char **argv)
 {
     FILE *in;
     char arcname[80];
@@ -36,7 +44,7 @@ void main(int argc, char **argv)
     printf(NAME " - Archive UnCompressor, Copyright (c) 1989-1990 Derron Simon\n");
     printf("Compiled on " __DATE__ " with " COMPILER "\n\n");
 
-    while ((argv[curarg][0] == '/') || (argv[curarg][0] == '-')) {
+    while (curarg < argc && ((argv[curarg][0] == '/') || (argv[curarg][0] == '-'))) {
          switch (tolower(argv[curarg][1])) {
               case 'e':
               case 'x':           /* extract */
@@ -143,8 +151,9 @@ void main(int argc, char **argv)
 
 void extract_file(FILE * in, char *filename)
 {
-
-#if defined( __TURBOC__ )
+#ifdef LINUX_BUILD
+    struct file_info buffer;
+#elif defined( __TURBOC__ )
     struct ffblk buffer;
 #elif defined( QC ) || defined( MSC )
     struct find_t buffer;
@@ -161,28 +170,42 @@ void extract_file(FILE * in, char *filename)
     strcat(outfile, filename);
 
     if (extractnew) {
-#if defined( __TURBOC__ )
-         if (!findfirst(outfile, &buffer, FA_ARCH)) {
-#elif defined ( QC ) || defined ( MSC )
-         if (!_dos_findfirst(outfile, _A_NORMAL, &buffer)) {
-#endif
-#if defined( __TURBOC__ ) || defined( QC ) || defined( MSC )
+#ifdef LINUX_BUILD
+         if (!compat_stat_file(outfile, &buffer)) {
               if ((archead.date < buffer.wr_date) || (archead.date == buffer.wr_date && archead.time < buffer.wr_time)) {
                    printf("Skipping file: %s\n",archead.name);
                    fseek(in, archead.size, 1);
                    return;
                    }
               }
-         }
+#elif defined( __TURBOC__ )
+         if (!findfirst(outfile, &buffer, FA_ARCH)) {
+              if ((archead.date < buffer.wr_date) || (archead.date == buffer.wr_date && archead.time < buffer.wr_time)) {
+                   printf("Skipping file: %s\n",archead.name);
+                   fseek(in, archead.size, 1);
+                   return;
+                   }
+              }
+#elif defined ( QC ) || defined ( MSC )
+         if (!_dos_findfirst(outfile, _A_NORMAL, &buffer)) {
+              if ((archead.date < buffer.wr_date) || (archead.date == buffer.wr_date && archead.time < buffer.wr_time)) {
+                   printf("Skipping file: %s\n",archead.name);
+                   fseek(in, archead.size, 1);
+                   return;
+                   }
+              }
 #endif
+         }
 
     if (!overwrite) {
-#if defined( __TURBOC__ )
+#ifdef LINUX_BUILD
+         if (!compat_stat_file(outfile, &buffer)) {
+#elif defined( __TURBOC__ )
          if (!findfirst(outfile, &buffer, FA_ARCH)) {
 #elif defined( QC ) || defined ( MSC )
          if (!_dos_findfirst(outfile, _A_NORMAL, &buffer)) {
 #endif
-#if defined( __TURBOC__ ) || defined( QC ) || defined( MSC )
+#if defined(LINUX_BUILD) || defined( __TURBOC__ ) || defined( QC ) || defined( MSC )
               printf("File %s exists, overwrite(Y/N/A)? ", archead.name);
               fflush(stdin);
               reply = getc(stdin);
@@ -218,6 +241,11 @@ void extract_file(FILE * in, char *filename)
 #endif
 
     fclose(out);
+
+    /* For Linux, set the file time after closing */
+#ifdef LINUX_BUILD
+    compat_set_file_time(outfile, archead.date, archead.time);
+#endif
 
     /* if errors during uncompression, than delete attempt at uncompression */
 
@@ -256,4 +284,3 @@ void test_file(FILE * in, char *filename)
     testarc(in);
 }
 
-

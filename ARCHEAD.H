@@ -27,4 +27,3 @@ struct archive_header {
 };                             /* the next size bytes after the header */
 
 #pragma pack()
-

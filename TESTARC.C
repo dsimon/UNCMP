@@ -16,9 +16,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "uncmp.h"
-#include "archead.h"
-#include "global.h"
+#include "UNCMP.H"
+#include "ARCHEAD.H"
+#include "GLOBAL.H"
 
 int testarc(FILE * in)
 {
@@ -82,4 +82,3 @@ int testarc(FILE * in)
     fclose(null);
     return (0);
 }
-

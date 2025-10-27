@@ -1,0 +1,99 @@
+####################################################################
+# UNCMP - Makefile.linux
+#
+# GNU Makefile for building UNCMP on modern Linux systems (Ubuntu 22.04+)
+#
+# This is a modernized version of the original DOS makefiles,
+# adapted for POSIX systems.
+####################################################################
+
+CC = gcc
+# Force C mode with -x c since files have .C extension (which gcc treats as C++)
+CFLAGS = -x c -std=c99 -O2 -Wall -Wextra -DLINUX_BUILD
+LDFLAGS =
+TARGET = uncmp
+
+# Disable built-in rules that might interfere
+.SUFFIXES:
+.SUFFIXES: .c .C .o
+
+# Header files (uppercase, except compat.h which is new)
+HDRS = GLOBAL.H ARCHEAD.H UNCMP.H compat.h DLZW1213.H
+
+# Source files (using C version of getcode, not assembly)
+# Note: Original files use uppercase .C extension
+SRCS = UNCMP.C CRC.C RLE.C GLOBAL.C DISPATCH.C DLZW1213.C \
+       HUFFMAN.C SLZW12.C TESTARC.C LISTARC.C GETHEAD.C FILELIST.C \
+       STUBS.C STORE.C ERRORS.C PACK.C GETCODE.C DOUNCMP.C OUTPUT.C \
+       LICENSE.C compat.c
+
+# Object files
+OBJS = UNCMP.o CRC.o RLE.o GLOBAL.o DISPATCH.o DLZW1213.o \
+       HUFFMAN.o SLZW12.o TESTARC.o LISTARC.o GETHEAD.o FILELIST.o \
+       STUBS.o STORE.o ERRORS.o PACK.o GETCODE.o DOUNCMP.o OUTPUT.o \
+       LICENSE.o compat.o
+
+.PHONY: all clean
+
+all: $(TARGET)
+
+$(TARGET): $(OBJS)
+	$(CC) $(LDFLAGS) -o $@ $^
+
+# Explicit rules for uppercase .C files
+UNCMP.o: UNCMP.C $(HDRS)
+	$(CC) $(CFLAGS) -c $< -o $@
+CRC.o: CRC.C $(HDRS)
+	$(CC) $(CFLAGS) -c $< -o $@
+RLE.o: RLE.C $(HDRS)
+	$(CC) $(CFLAGS) -c $< -o $@
+GLOBAL.o: GLOBAL.C $(HDRS)
+	$(CC) $(CFLAGS) -c $< -o $@
+DISPATCH.o: DISPATCH.C $(HDRS)
+	$(CC) $(CFLAGS) -c $< -o $@
+DLZW1213.o: DLZW1213.C $(HDRS)
+	$(CC) $(CFLAGS) -c $< -o $@
+HUFFMAN.o: HUFFMAN.C $(HDRS)
+	$(CC) $(CFLAGS) -c $< -o $@
+SLZW12.o: SLZW12.C $(HDRS)
+	$(CC) $(CFLAGS) -c $< -o $@
+TESTARC.o: TESTARC.C $(HDRS)
+	$(CC) $(CFLAGS) -c $< -o $@
+LISTARC.o: LISTARC.C $(HDRS)
+	$(CC) $(CFLAGS) -c $< -o $@
+GETHEAD.o: GETHEAD.C $(HDRS)
+	$(CC) $(CFLAGS) -c $< -o $@
+FILELIST.o: FILELIST.C $(HDRS)
+	$(CC) $(CFLAGS) -c $< -o $@
+STUBS.o: STUBS.C $(HDRS)
+	$(CC) $(CFLAGS) -c $< -o $@
+STORE.o: STORE.C $(HDRS)
+	$(CC) $(CFLAGS) -c $< -o $@
+ERRORS.o: ERRORS.C $(HDRS)
+	$(CC) $(CFLAGS) -c $< -o $@
+PACK.o: PACK.C $(HDRS)
+	$(CC) $(CFLAGS) -c $< -o $@
+GETCODE.o: GETCODE.C $(HDRS)
+	$(CC) $(CFLAGS) -c $< -o $@
+DOUNCMP.o: DOUNCMP.C $(HDRS)
+	$(CC) $(CFLAGS) -c $< -o $@
+OUTPUT.o: OUTPUT.C $(HDRS)
+	$(CC) $(CFLAGS) -c $< -o $@
+LICENSE.o: LICENSE.C $(HDRS)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+# Rule for lowercase .c files
+compat.o: compat.c compat.h
+	$(CC) $(CFLAGS) -c $< -o $@
+
+clean:
+	rm -f $(OBJS) $(TARGET)
+
+# Install target (optional)
+install: $(TARGET)
+	install -m 755 $(TARGET) /usr/local/bin/
+
+.PHONY: test
+test: $(TARGET)
+	@echo "UNCMP built successfully for Linux"
+	@./$(TARGET) || true

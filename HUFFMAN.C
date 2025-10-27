@@ -24,9 +24,9 @@
 #else
 # include <malloc.h>
 #endif
-#include "uncmp.h"
-#include "archead.h"
-#include "global.h"
+#include "UNCMP.H"
+#include "ARCHEAD.H"
+#include "GLOBAL.H"
 
 #define SQEOF      256         /* Squeeze EOF */
 #define NUMVALS    257         /* 256 data values plus SQEOF */
@@ -111,4 +111,3 @@ void sq_decomp(FILE * in, FILE * out)
     ffree(dnode);
 
 }
-

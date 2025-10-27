@@ -23,9 +23,9 @@
 #else                          /* MSC */
 #include <malloc.h>
 #endif
-#include "uncmp.h"
-#include "archead.h"
-#include "global.h"
+#include "UNCMP.H"
+#include "ARCHEAD.H"
+#include "GLOBAL.H"
 
 #define MAXOUTSIZE 16384
 
@@ -66,4 +66,3 @@ void store_decomp(FILE * in, FILE * out)
     free(buffer);
     sizeleft = 0;
 }
-

@@ -17,9 +17,9 @@
 
 #include <stdio.h>
 #include <stdlib.h>
-#include "uncmp.h"
-#include "archead.h"
-#include "global.h"
+#include "UNCMP.H"
+#include "ARCHEAD.H"
+#include "GLOBAL.H"
 
 int uncmp(FILE * in, FILE * out)
 {
@@ -79,4 +79,3 @@ int uncmp(FILE * in, FILE * out)
     }
     return (0);
 }
-

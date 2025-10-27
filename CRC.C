@@ -21,9 +21,9 @@
 *******************************************************************/
 
 #include <stdio.h>
-#include "uncmp.h"
-#include "archead.h"
-#include "global.h"
+#include "UNCMP.H"
+#include "ARCHEAD.H"
+#include "GLOBAL.H"
 
 int NEAR crctab[] =            /* CRC lookup table */
 {
@@ -66,4 +66,3 @@ void addcrc(char *cc, int i)
     for (cc--; i--;)
        crc = ((crc >> 8) & 0x00ff) ^ crctab[(crc ^ *++cc) & 0x00ff];
 }
-
