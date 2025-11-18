@@ -23,11 +23,17 @@
 
 #include <stdio.h>
 #include <ctype.h>
+#if !defined(__linux__) && !defined(__unix__)
 #include <dos.h>
-#include <signal.h>
+#include <io.h>
 #include <sys\types.h>
 #include <sys\stat.h>
-#include <io.h>
+#else
+#include <sys/types.h>
+#include <sys/stat.h>
+#include <unistd.h>
+#endif
+#include <signal.h>
 #include <stdlib.h>
 #if defined( __TURBOC__ )
 # include <alloc.h>
@@ -202,4 +208,3 @@ void dlzw_decomp(FILE * in, FILE * out, int squash)
     ffree(codetab);
 }
 
-

@@ -23,7 +23,9 @@
 
 /* Defines for Turbo C Compiler version 2.0 */
 
-#if defined(_386_)
+#if defined(__linux__) || defined(__unix__)
+# define NAME "UNCMP v1.20, Linux/Unix"
+#elif defined(_386_)
 # define NAME "UNCMP v1.20, 80386"
 #elif defined(_286_)
 # define NAME "UNCMP v1.20, 80286"
@@ -58,6 +60,17 @@
 # define NEAR           near        /* makes commonly used data easier to reference */
 # define FAR            far         /* forces 32-bit pointer for data */
 
+#elif defined(__linux__) || defined(__unix__) /* Linux/Unix GCC */
+
+/* Defines for Linux/Unix GCC */
+
+# define COMPILER       "GCC on Linux/Unix"
+# define fmalloc(x)     malloc(x)
+# define ffree(x)       free(x)
+# define PASCAL
+# define NEAR
+# define FAR
+
 #else                           /* else generic ANSI compiler */
 
 /* Defines for a generic ANSI compatible C compiler, see docs for details */
@@ -78,7 +91,7 @@
 
 /* function prototypes */
 
-void main(int argc, char **argv);
+int main(int argc, char **argv);
 void addcrc(char *cc, int i);
 void dlzw_decomp(FILE * in, FILE * out, int arctype);
 void putc_rle(unsigned char c, FILE * out);
@@ -106,4 +119,3 @@ int getcode(FILE * in);
 void license(void);
 void con_output(FILE * in,char *filename);
 void douncmp(FILE *in, FILE *out);
-

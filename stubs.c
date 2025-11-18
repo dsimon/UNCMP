@@ -33,4 +33,3 @@ int _nullcheck(void)
 {
     return 0;
 }
-

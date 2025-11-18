@@ -57,4 +57,3 @@ void con_output(FILE *in, char *filename)
     }
     return;
 }
-

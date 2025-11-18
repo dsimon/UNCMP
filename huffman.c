@@ -111,4 +111,3 @@ void sq_decomp(FILE * in, FILE * out)
     ffree(dnode);
 
 }
-

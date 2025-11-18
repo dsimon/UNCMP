@@ -1,0 +1,62 @@
+####################################################################
+# UNCMP - Makefile.linux, created for modern Linux systems
+#
+# Modern GCC makefile for creating UNCMP on Linux/Unix systems
+#
+# Usage:
+#   make -f Makefile.linux        # Build uncmp
+#   make -f Makefile.linux clean  # Clean build artifacts
+#   make -f Makefile.linux test   # Run tests
+####################################################################
+
+# Compiler and flags
+CC = gcc
+CFLAGS = -Wall -Wextra -O2 -std=c99
+LDFLAGS =
+
+# Target executable
+TARGET = uncmp
+
+# Headers
+HDRS = global.h archead.h uncmp.h dlzw1213.h
+
+# Source files
+SRCS = uncmp.c crc.c rle.c global.c dispatch.c dlzw1213.c \
+       huffman.c slzw12.c testarc.c listarc.c gethead.c filelist.c \
+       stubs.c store.c errors.c pack.c getcode.c output.c douncmp.c \
+       license.c
+
+# Object files
+OBJS = $(SRCS:.c=.o)
+
+# Default target
+all: $(TARGET)
+
+# Link object files into executable
+$(TARGET): $(OBJS)
+	$(CC) $(LDFLAGS) -o $@ $(OBJS)
+	@echo "Build complete: $(TARGET)"
+
+# Compile C source files
+%.o: %.c $(HDRS)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+# Clean build artifacts
+clean:
+	rm -f $(OBJS) $(TARGET)
+	@echo "Clean complete"
+
+# Install target
+install: $(TARGET)
+	install -m 755 $(TARGET) /usr/local/bin/
+
+# Uninstall target
+uninstall:
+	rm -f /usr/local/bin/$(TARGET)
+
+# Test target (will be populated after we have test files)
+test: $(TARGET)
+	@echo "Running tests..."
+	@./test.sh
+
+.PHONY: all clean install uninstall test

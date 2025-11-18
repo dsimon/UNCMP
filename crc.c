@@ -66,4 +66,3 @@ void addcrc(char *cc, int i)
     for (cc--; i--;)
        crc = ((crc >> 8) & 0x00ff) ^ crctab[(crc ^ *++cc) & 0x00ff];
 }
-

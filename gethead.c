@@ -23,9 +23,10 @@
 
 int getarcheader(FILE * in)
 {
-    /* read in archead minus the length field */
+    /* read in archead minus the length field (4 bytes for 32-bit length) */
+    size_t header_size_without_length = sizeof(struct archive_header) - 4;
 
-    if ((fread(&archead, sizeof(char), sizeof(struct archive_header) - sizeof(long), in)) < 2) {
+    if ((fread(&archead, 1, header_size_without_length, in)) < 2) {
        printf("Archive has invalid header\n");
        exit(1);
     }
@@ -41,10 +42,13 @@ int getarcheader(FILE * in)
     if (archead.atype == 0)
        return (0);
 
-    /* if not obsolete header type then the next long is the length field */
+    /* Ensure name field is null-terminated for safety */
+    archead.name[12] = '\0';
+
+    /* if not obsolete header type then the next field is the length field (32-bit) */
 
     if (archead.atype != 1) {
-       if ((fread(&archead.length, sizeof(long), 1, in)) < 1) {
+       if ((fread(&archead.length, 1, 4, in)) < 4) {
            printf("Archive has invalid header\n");
            exit(1);
        }
@@ -56,4 +60,3 @@ int getarcheader(FILE * in)
 
     return (1);
 }
-

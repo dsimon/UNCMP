@@ -18,6 +18,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <ctype.h>
 #if defined( __TURBOC__ )
 # include <alloc.h>
 #else
@@ -27,6 +28,18 @@
 #include "uncmp.h"
 #include "archead.h"
 #include "global.h"
+
+#if defined(__linux__) || defined(__unix__)
+/* Helper function to convert string to uppercase (not standard in POSIX) */
+static char *strupr(char *str) {
+    char *p = str;
+    while (*p) {
+        *p = toupper((unsigned char)*p);
+        p++;
+    }
+    return str;
+}
+#endif
 
 #define TRUE  1
 #define FALSE 0
@@ -123,14 +136,14 @@ int check_list(char *filename)
 
 int compare_files(char *filename, char *filespec)
 {
-    while (((*filename != NULL) && (*filename != '.')) || ((*filespec != NULL) && (*filespec != '.'))) {
+    while (((*filename != '\0') && (*filename != '.')) || ((*filespec != '\0') && (*filespec != '.'))) {
        if (*filename != *filespec && *filespec != '?') {       /* if doesnt't comp */
            if (*filespec != '*')
                return (0);     /* and not '*' */
            else {              /* move to extension, filename matches */
-               while ((*filename != NULL) && (*filename != '.'))
+               while ((*filename != '\0') && (*filename != '.'))
                    filename++;
-               while ((*filespec != NULL) && (*filespec != '.'))
+               while ((*filespec != '\0') && (*filespec != '.'))
                    filespec++;
                break;
            }
@@ -140,12 +153,12 @@ int compare_files(char *filename, char *filespec)
        }
     }
 
-    if ((*filename != NULL) && (*filename == '.'))
+    if ((*filename != '\0') && (*filename == '.'))
        filename++;             /* inc past . */
-    if ((*filespec != NULL) && (*filespec == '.'))
+    if ((*filespec != '\0') && (*filespec == '.'))
        filespec++;
 
-    while ((*filename != NULL) || (*filespec != NULL)) {
+    while ((*filename != '\0') || (*filespec != '\0')) {
        if ((*filename != *filespec) && (*filespec != '?')) {
            if (*filespec != '*')
                return (0);
@@ -170,8 +183,7 @@ int setup_path(char *filename)
        strcpy(path, filename);
        return (1);
     } else {
-       path[0] = NULL;
+       path[0] = '\0';
        return (0);
     }
 }
-

@@ -36,4 +36,3 @@ char testinteg = 0;
 char listarchive = 0;
 char console = 0;
 char extractnew = 0;
-

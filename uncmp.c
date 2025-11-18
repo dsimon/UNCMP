@@ -17,9 +17,18 @@
 
 #include <stdio.h>
 #include <string.h>
+#if !defined(__linux__) && !defined(__unix__)
 #include <dos.h>
+#endif
 #include <stdlib.h>
 #include <ctype.h>
+#if defined(__linux__) || defined(__unix__)
+# include <sys/stat.h>
+# include <sys/types.h>
+# include <unistd.h>
+# include <utime.h>
+# include <time.h>
+#endif
 #if defined( __TURBOC__ )
 # include <dir.h>
 #endif
@@ -27,7 +36,19 @@
 #include "archead.h"
 #include "global.h"
 
-void main(int argc, char **argv)
+#if defined(__linux__) || defined(__unix__)
+/* Helper function to convert string to uppercase (not standard in POSIX) */
+static char *strupr(char *str) {
+    char *p = str;
+    while (*p) {
+        *p = toupper((unsigned char)*p);
+        p++;
+    }
+    return str;
+}
+#endif
+
+int main(int argc, char **argv)
 {
     FILE *in;
     char arcname[80];
@@ -36,7 +57,7 @@ void main(int argc, char **argv)
     printf(NAME " - Archive UnCompressor, Copyright (c) 1989-1990 Derron Simon\n");
     printf("Compiled on " __DATE__ " with " COMPILER "\n\n");
 
-    while ((argv[curarg][0] == '/') || (argv[curarg][0] == '-')) {
+    while (curarg < argc && ((argv[curarg][0] == '/') || (argv[curarg][0] == '-'))) {
          switch (tolower(argv[curarg][1])) {
               case 'e':
               case 'x':           /* extract */
@@ -60,10 +81,10 @@ void main(int argc, char **argv)
               case 'h':
               case '?':           /* help with UNCMP */
                    help();
-                   exit(1);
+                   return 1;
               case 'c':
                    license();
-                   exit(0);
+                   return 0;
               case 'n':           /* extract only newer files */
                    extractnew = 1;
                    overwrite = 1; /* extractnew implies overwrite */
@@ -77,16 +98,28 @@ void main(int argc, char **argv)
 
     if (argc < 2 || curarg == argc) {
        help();
-       exit(1);
+       return 1;
     }
 
-    strcpy(arcname, strupr(argv[curarg++]));
-    if (!strchr(arcname, '.'))
+    strcpy(arcname, argv[curarg++]);
+#if !defined(__linux__) && !defined(__unix__)
+    strupr(arcname);
+#endif
+    if (!strchr(arcname, '.')) {
+#if defined(__linux__) || defined(__unix__)
+       strcat(arcname, ".arc");  /* lowercase extension for Unix */
+#else
        strcat(arcname, ".ARC");
+#endif
+    }
 
     /* if path is the next argument then curarg++, else let it be */
 
-    if (setup_path(strupr(argv[curarg])))
+#if !defined(__linux__) && !defined(__unix__)
+    if (curarg < argc && setup_path(strupr(argv[curarg])))
+#else
+    if (curarg < argc && setup_path(argv[curarg]))
+#endif
        curarg++;
 
     /* put the arguments in the filename list */
@@ -98,7 +131,7 @@ void main(int argc, char **argv)
 
     if ((in = fopen(arcname, "rb")) == NULL) {
        printf("Can't open archive %s\n", arcname);
-       exit(1);
+       return 1;
     }
 
     /* setvbuf must be called immediately after fopen */
@@ -136,7 +169,7 @@ void main(int argc, char **argv)
     if (testinteg)
        printf("%d error(s) detected\n", errors);
     printf("\nUNCMP complete\n");
-    exit(errors);
+    return errors;
 }
 
 /* this function extracts a file and tests to see if duplicate exists */
@@ -144,7 +177,9 @@ void main(int argc, char **argv)
 void extract_file(FILE * in, char *filename)
 {
 
-#if defined( __TURBOC__ )
+#if defined(__linux__) || defined(__unix__)
+    struct stat buffer;
+#elif defined( __TURBOC__ )
     struct ffblk buffer;
 #elif defined( QC ) || defined( MSC )
     struct find_t buffer;
@@ -161,7 +196,15 @@ void extract_file(FILE * in, char *filename)
     strcat(outfile, filename);
 
     if (extractnew) {
-#if defined( __TURBOC__ )
+#if defined(__linux__) || defined(__unix__)
+         if (stat(outfile, &buffer) == 0) {
+              /* File exists - on Linux we skip date checking for simplicity */
+              /* or implement DOS date/time to Unix time conversion if needed */
+              printf("Skipping existing file: %s\n", archead.name);
+              fseek(in, archead.size, 1);
+              return;
+         }
+#elif defined( __TURBOC__ )
          if (!findfirst(outfile, &buffer, FA_ARCH)) {
 #elif defined ( QC ) || defined ( MSC )
          if (!_dos_findfirst(outfile, _A_NORMAL, &buffer)) {
@@ -175,9 +218,23 @@ void extract_file(FILE * in, char *filename)
               }
          }
 #endif
+         }
 
     if (!overwrite) {
-#if defined( __TURBOC__ )
+#if defined(__linux__) || defined(__unix__)
+         if (stat(outfile, &buffer) == 0) {
+              printf("File %s exists, overwrite(Y/N/A)? ", archead.name);
+              fflush(stdin);
+              reply = getc(stdin);
+              if ((reply == 'A') || (reply == 'a'))
+                   overwrite = 1;
+              else if ((reply != 'y') && (reply != 'Y')) {
+                   printf("Skipping file: %s\n", archead.name);
+                   fseek(in, archead.size, 1);
+                   return;
+                   }
+              }
+#elif defined( __TURBOC__ )
          if (!findfirst(outfile, &buffer, FA_ARCH)) {
 #elif defined( QC ) || defined ( MSC )
          if (!_dos_findfirst(outfile, _A_NORMAL, &buffer)) {
@@ -199,7 +256,7 @@ void extract_file(FILE * in, char *filename)
 
     if ((out = fopen(outfile, "w+b")) == NULL) {
        printf("Cannot create file %s\n", outfile);
-       exit(1);
+       return;
     }
     if (setvbuf(out, NULL, _IOFBF, OUTBUFSIZE)) {
        mem_error();
@@ -210,14 +267,15 @@ void extract_file(FILE * in, char *filename)
     failure = uncmp(in, out);
     fflush(out);
 
-    /* set date and time, but skip if not MSC since Turbo C has no */
-    /* equivalent function */
+    fclose(out);
 
-#if defined( QC ) || defined ( MSC )
+    /* set date and time - Linux version uses utime() if needed */
+#if defined(__linux__) || defined(__unix__)
+    /* DOS date/time to Unix time conversion would go here if needed */
+    /* For now we skip setting file times on Linux */
+#elif defined( QC ) || defined ( MSC )
     _dos_setftime(fileno(out), archead.date, archead.time);
 #endif
-
-    fclose(out);
 
     /* if errors during uncompression, than delete attempt at uncompression */
 
@@ -256,4 +314,3 @@ void test_file(FILE * in, char *filename)
     testarc(in);
 }
 
-

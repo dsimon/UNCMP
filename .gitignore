@@ -1,0 +1,15 @@
+# Build artifacts
+*.o
+*.obj
+*.map
+*.bak
+uncmp
+test_sizeof
+
+# Test outputs
+test_output/
+NUL
+
+# Temporary files
+*.tmp
+*.$$

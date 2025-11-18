@@ -52,4 +52,4 @@ void douncmp(FILE *in, FILE *out)
               break;
               /* should never reach this code */
          }
-    }
+    }

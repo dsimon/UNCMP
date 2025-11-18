@@ -1,9 +1,7 @@
 /*******************************************************************
-* UNCMP - DISPATCH, Version 1.20, created 3-17-90
+* UNCMP - TESTARC, Version 1.20, created 3-17-90
 *
-* Uncompresses files by compression type.
-*
-* Determines archive uncompression method from archive header.
+* Test for corrupt archives by taking CRC of files included.
 *
 * All of UNCMP is Copyright (C) 1989-90 Derron Simon
 *
@@ -17,20 +15,33 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include "uncmp.h"
 #include "archead.h"
 #include "global.h"
 
-int uncmp(FILE * in, FILE * out)
+int testarc(FILE * in)
 {
+    FILE *null;
+
+    crc = 0;
+    sizeleft = archead.size;
+    state = 0;                 /* NOHIST */
+
+    if ((null = fopen("NUL", "wb")) == NULL) {
+       printf("Error opening NUL device\n");
+       exit(1);
+    }
+
     switch (archead.atype) {
        case 1:
-           printf("Unstoring,    ");
-           break;
        case 2:
-           printf("UnStoring,    ");
+           if (archead.atype == 1)
+               printf("Unstoring,    ");
+           else
+               printf("UnStoring,    ");
            break;
-       case 3:
+       case 3:         /* can't bypass output with RLE */
            printf("UnPacking,    ");
            break;
        case 4:
@@ -42,10 +53,11 @@ int uncmp(FILE * in, FILE * out)
            printf("Uncrunching,  ");
            break;
        case 8:
-           printf("UnCrunching,  ");
-           break;
        case 9:
-           printf("UnSquashing,  ");
+           if (archead.atype == 8)
+               printf("UnCrunching,  ");
+           else
+               printf("UnSquashing,  ");
            break;
        case 10:
        case 11:
@@ -54,29 +66,19 @@ int uncmp(FILE * in, FILE * out)
            fseek(in, archead.size, 1);
            return (1);
        default:
-           if (warning) {
-               printf("\nFile uses unknown compression type,\n");
-               printf("I think you need a newer version of UNCMP\n");
-           }
+           if (warning)
+               printf("Unknown compression type, skipping\n");
            fseek(in, archead.size, 1);
-           errors++;
-           return (1);
     }
 
-    douncmp(in, out);        /* actually dispatch the compression */
+    douncmp(in,null);        /* do actual uncompression to null device */
 
-    fflush(out);
-    if (ferror(out)) {
-       printf("\nError writing file\nPossible disk full?\n");
-       exit(1);
-    }
-    printf("Done\n");
     if (crc != archead.crc) {
-       if (warning)
-           printf("File %s failed CRC check (CRC %04X)\n", archead.name, crc);
+       printf("Failed\n");
        errors++;
-       return (1);
-    }
+    } else
+       printf("Ok\n");
+
+    fclose(null);
     return (0);
 }
-

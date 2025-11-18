@@ -71,4 +71,3 @@ void putc_rle(unsigned char c, FILE * out)
            return;
     }
 }
-

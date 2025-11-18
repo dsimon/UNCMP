@@ -1,8 +1,10 @@
 /*******************************************************************
-* UNCMP - PACK, Version 1.10, created 3-17-90
+* UNCMP - UNSTORE, Version 1.20, created 3-17-90
 *
-* Uncompresses files saved using the pack method (3).  Pack uses
-* RLE compression.
+* Uncompress archives stored with method 1 and 2 (storing).
+*
+* This file will copy files using a large buffer.  The buffer is
+* MAXOUTSIZE large.
 *
 * All of UNCMP is Copyright (C) 1989-90 Derron Simon
 *
@@ -17,9 +19,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #if defined( __TURBOC__ )
-# include <alloc.h>
-#else
-# include <malloc.h>
+#include <alloc.h>
+#else                          /* MSC */
+#include <malloc.h>
 #endif
 #include "uncmp.h"
 #include "archead.h"
@@ -27,34 +29,40 @@
 
 #define MAXOUTSIZE 16384
 
-void rle_decomp(FILE * in, FILE * out)
+void store_decomp(FILE * in, FILE * out)
 {
-    register int c;
+    int c;
     char *buffer = NULL;
+
+    /* first time initialization */
 
     if ((buffer = (char *) malloc(sizeof(char) * MAXOUTSIZE)) == NULL) {
 
-       /* uncompress char by char if no room for buffer */
+       /* do char by char if no room for buffer */
 
-       while (sizeleft) {
+       while (!sizeleft) {
            sizeleft--;
            c = getc(in);
-           putc_rle(c, out);
+           add1crc(c);
+           putc(c, out);
        }
+       return;
     }
     while (sizeleft >= MAXOUTSIZE) {
        if (fread(buffer, sizeof(char), MAXOUTSIZE, in) != MAXOUTSIZE)
            read_error();
-       for (c = 0; c != MAXOUTSIZE; c++)
-           putc_rle(buffer[c], out);
+       addcrc(buffer, MAXOUTSIZE);
+       fwrite(buffer, sizeof(char), MAXOUTSIZE, out);
        sizeleft -= MAXOUTSIZE;
     }
 
     if (fread(buffer, sizeof(char), sizeleft, in) != sizeleft)
        read_error();
-    for (c = 0; c != sizeleft; c++)
-       putc_rle(buffer[c], out);
-    sizeleft = 0;
+    addcrc(buffer, sizeleft);
+    fwrite(buffer, sizeof(char), sizeleft, out);
+
+    /* free the buffer before exiting */
+
     free(buffer);
+    sizeleft = 0;
 }
-

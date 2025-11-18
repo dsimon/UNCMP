@@ -122,4 +122,3 @@ int getcode(FILE * in)
 
     return code;
 }
-

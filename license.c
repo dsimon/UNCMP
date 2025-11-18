@@ -29,4 +29,3 @@ void license(void)
     printf("All of UNCMP is copyright (c) 1989-1990 by Derron Simon\n");
     printf("Derron Simon/14 Valley Road/Glen Mills, PA 19342/(215)459-2981\n");
 }
-

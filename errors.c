@@ -39,4 +39,3 @@ void mem_error(void)
     printf("Error allocating memory\n");
     exit(1);
 }
-

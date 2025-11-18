@@ -95,7 +95,7 @@ void list_arc(FILE * in)
     printf("  Total: %-3d   %7lu            %02d%% %7lu\n", total_files, total_length, calcsf(total_length, total_size), total_size);
     if (crushing > 0)
          printf("\n* Crushing and Distilling not supported in this version of UNCMP\n");
-    fclose(in);
+    /* Note: main() closes the file, don't close it here */
 }
 
 int calcsf(long length_now, long org_size)
@@ -107,4 +107,3 @@ int calcsf(long length_now, long org_size)
 
     return ((int) (100 - ((org_size * 100) / (length_now))));
 }
-
